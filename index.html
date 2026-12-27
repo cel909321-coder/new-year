@@ -1,1 +1,933 @@
+<!doctype html><html><head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"><meta http-equiv="X-UA-Compatible" content="ie=edge"><title>Document</title>
+    
+    
+    
+    
+    <style>
+      *, *:before, *:after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        text-rendering: geometricprecision !important;
+      }
+      .backgroundWrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .background {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .background img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .framesGrid {
+        display: flex;
+        flex-flow: row wrap;
+        gap: 10px;
+      }
+      .frame {
+        position: relative;
+        /* overflow: hidden; */
+      }
+      .framePrev {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1 !important;
+        transform: translate(0, 0);
+      }
+      .permanentAnimWrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .frameTransition {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 100 !important;
+        transform: translate(0, 0);
+      }
 
+      .overlayWrapper {
+        position: absolute;
+        top: 0%;
+        left: 0%;
+        right: 0%;
+        bottom: 0%;
+        z-index: 200;
+      }
+
+      .media {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+      }
+      .media-background {
+        top: 0px;
+        left: 0px;
+      }
+      .media svg {
+        width: 100%;
+        height: 100%;
+      }
+      .media.media-element {
+        object-fit: contain;
+      }
+      .mediaWrapper {
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .cropped {
+        overflow: hidden !important;
+      }
+      .mediaWrapperImage {
+        overflow: visible;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mediaWrapperImageClip {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .photo-dash-stroke {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .vignette {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+      }
+      .table-row {
+        width: 100%;
+        max-width: 100%;
+      }
+      .table-text {
+        text-align: center;
+        white-space: normal;
+        word-wrap: break-word;
+        width: 100%;
+        overflow-wrap: break-word;
+      }
+      .table-text p, span {
+        margin-bottom: 0;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      .frameWrapper {
+        position: relative;
+      }
+      .flyvi-watermark-canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+      }
+      .flyvi-watermark-logo {
+        position: absolute;
+        right: 3%;
+        bottom: 3%;
+        user-select: none;
+        width: 30%;
+        opacity: 0.6;
+        background: rgba(0,0,0,0.2);
+        padding: 2%;
+        border-radius: 1rem;
+      }
+      .wrapper-mask {
+        transform-origin: 0 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        /* for editor compatibility with ff fix */
+        border: 0.009px solid transparent;
+      }
+      .wrapper-mask img {
+        opacity: 1 !important;
+      }
+      .sticker-wrapper {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+      }
+      .sticker-shadow1 {
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        position: absolute;
+        bottom: -23px;
+        left: 0px;
+        z-index: -90;
+      }
+      .sticker-shadow1 svg {
+        min-width: 113%;
+      }
+      .figure-svg svg {
+        overflow: visible !important;
+      }
+      .sticker-shadow {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .sticker-text p {
+        margin: 0px 5%;
+      }
+      .flyvi-render-decor_mask {
+        position: absolute;
+        user-select: none;
+        pointer-events: none;
+        object-fit: cover;
+      }
+      .flyvi-watermark-logo > img {
+        width: 100%;
+      }
+      .font-editor-container p {
+        margin-bottom: 0;
+        font-synthesis: weight style;
+        /* width: 100%; */
+      }
+      .font-editor-container span[style*="text-decoration: line-through;"] div {
+        text-decoration: line-through;
+      }
+      .font-editor-container span[style*="text-decoration: underline;"] div {
+        text-decoration: underline;
+      }
+      .flyvi-text span[style*="-webkit-background-clip: text"] {
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        padding: 0 0.5em;
+        margin: 0 -0.5em;
+      }
+      .flyvi-text {
+        counter-reset: list 0;
+      }
+      .flyvi-text p:not([style*="list-style-type: none;"]) {
+        counter-reset: list 0;
+      }
+      .flyvi-text p[style*="list-style-type: none;"] {
+        counter-increment: list;
+      }
+      .flyvi-text p[style*="list-style-type: none;"]::before{
+        position: absolute;
+        left: 10px;
+        letter-spacing: 0;
+        content: counter(list) ". ";
+      }
+      .flyvi-text p[style*="list-style-type: decimal;"]::marker {
+        width: 1.7em;
+        content: counter(list) ". ";
+      }
+      /* "; " в начале обязательно: иначе селектор-подстрока ловит и "-webkit-text-fill-color: transparent"
+         (градиентный текст) и делает линии подчёркивания/зачёркивания прозрачными */
+      .flyvi-text[style*="; color: transparent"] span{
+        color: transparent!important;
+      }
+
+      @supports (font-synthesis-weight: none) {
+        .synthetic-bold-stroke {
+          font-synthesis-weight: none;
+          -webkit-text-stroke-width: calc(var(--export-text-stroke-width, 0px) + 1em / 32);
+        }
+      }
+
+      .flyvi-sticker {
+        counter-reset: list 0;
+        text-align: center;
+        white-space: normal;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: auto 0;
+      }
+      .flyvi-figure {
+        counter-reset: list 0;
+        text-align: center;
+        white-space: normal;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .flyvi-sticker p {
+        margin: 0px 5%;
+      }
+      .flyvi-sticker p:not([style*="list-style-type: none;"]) {
+        counter-reset: list 0;
+      }
+      .flyvi-sticker p[style*="list-style-type: none;"] {
+        counter-increment: list;
+      }
+      .flyvi-sticker p[style*="list-style-type: none;"]::before{
+        position: absolute;
+        left: calc(10px * var(--export-scale, 1));
+        letter-spacing: 0;
+        content: counter(list) ". ";
+      }
+      .flyvi-sticker .numbered[style*="margin-left: 1.7em"]::before {
+        left: 0.5em;
+      }
+      .flyvi-sticker p[style*="list-style-type: decimal;"]::marker {
+        width: 1.7em;
+        content: counter(list) ". ";
+      }
+      .flyvi-sticker[style*="; color: transparent"] span{
+        color: transparent!important;
+      }
+
+
+      .animation__spanParent{
+        -webkit-background-clip: text!important;
+      }
+
+      .animation__charWrapper{
+        background-color: inherit;
+      }
+
+      .flyvi-render-decor_drawing {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .table-decor {
+        position: relative;
+        height: 100%;
+        width: 100%;
+        table-layout: auto;
+      }
+      .table-data {
+        position: relative;
+        vertical-align: middle;
+      }
+      .numbered[style*="margin-left: 1.7em"] {
+        display: block;
+        counter-increment: section;
+      }
+      .numbered[style*="margin-left: 1.7em"]::before {
+        content: counter(section) ". ";
+        position: absolute;
+        left: calc(20px * var(--export-scale, 1) + var(--list-marker-shift, 0px));
+        letter-spacing: 0;
+      }
+      .infographic-value {
+        font-family: sans-serif;
+        /* transform: none !important; */
+      }
+      .line-svg {
+        display: block;
+        position: absolute;
+        min-height: 1px;
+        min-width: 1px;
+        overflow: visible;
+      }
+      .flyvi-render-decor_figure svg {
+        overflow: visible !important;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .path-wrapper {
+        display: flex;
+        min-width: 100%;
+        min-height: 100%;
+        top: 0px;
+        left: 0px;
+      }
+
+
+      .figure-square p {margin: 0px 5%;}
+      .figure-heart p {margin: 0px 15%;}
+      .figure-rounded-square p {margin: 0px 5%;}
+      .figure-star1 p {margin: 0px 29%;}
+      .figure-star2 p {margin: 0px 28%;}
+      .figure-star3 p {margin: 0px 23%;}
+      .figure-arrows p {margin: 0px 20%;}
+      .figure-arrow-left p {margin: 0px 20%;}
+      .figure-arrow-right p {margin: 0px 20%;}
+      .figure-arrow-top p {margin: 0px 28%;}
+      .figure-arrow-bottom p {margin: 0px 28%;}
+      .figure-pentagon p {margin: 0px 23%;}
+      .figure-rect1 p {margin: 0px 24%;}
+      .figure-rect2 p {margin: 0px 24%;}
+      .figure-rect3 p {margin: 0px 20%;}
+      .figure-rect4 p {margin: 0px 12%;}
+      .figure-octagon p {margin: 0px 20%;}
+      .figure-octagon1 p {margin: 0px 20%;}
+      .figure-octagon2 p {margin: 0px 20%;}
+      .figure-hexagon p {margin: 0px 20%;}
+      .figure-rev-hexagon p {margin: 0px 20%;}
+      .figure-rhombus p {margin: 0px 24%;}
+      .figure-circle p {margin: 0px 19%;}
+      .figure-triangle {margin-top: 30%}
+      .figure-triangle1 {margin-bottom: 30%}
+      .figure-triangle p {margin: 0px 27%;}
+      .figure-triangle1 p {margin: 0px 27%;}
+      .figure-polygon p {margin: 0px 19%;}
+      .figure-polygon1 p {margin: 0px 19%;}
+      .figure-polygon2 p {margin: 0px 19%;}
+      .figure-polygon3 p {margin: 0px 19%;}
+      .figure-polygon4 {margin-bottom: 15%;}
+      .figure-polygon4 p {margin: 0px 5%;}
+      .figure-polygon5 {margin-bottom: 18%;}
+      .figure-polygon5 p {margin: 0px 5%;}
+      .figure-polygon6 p {margin: 0px 5%;}
+      .figure-polygon7 p {margin: 0px 18%;}
+      .figure-polygon8 {margin-bottom: 20%;}
+      .figure-polygon8 p {margin: 0px 5%;}
+      .figure-polygon9 {margin-top: 20%;}
+      .figure-polygon9 p {margin: 0px 5%;}
+      .figure-pointer p {margin: 0px 22%;}
+      .figure-dialog {margin-bottom: 20%;}
+      .figure-dialog p {margin: 0px 5%;}
+      .figure-dialog1 {margin-bottom: 10%;}
+      .figure-dialog1 p {margin: 0px 10%;}
+      .figure-cloud p {margin: 0px 21%;}
+      .figure-cross p {margin: 0px 5%;}
+      .figure-cross1 p {margin: 0px 30%;}
+      .figure-rectangle p {margin: 0px 23%;}
+      .figure-rectangle1 p {margin: 0px 23%;}
+      .figure-trapezoid p {margin: 0px 25%;}
+      .figure-trapezoid1 p {margin: 0px 25%;}
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .mainFrame {
+        overflow: hidden;
+      }
+
+      #fpsDot {
+        z-index: 600;
+        min-width: 50px;
+        max-height: 100px;
+        height: 100%;
+        bottom: 0;
+        font-size: 80px;
+        font-weight: 700;
+        position: absolute;
+        overflow: hidden;
+        transition: all 0.1s linear;
+        background-color: #ffffff;
+      }
+      #fpsDot1 {
+        z-index: 500;
+        width: 80px;
+        height: 500px;
+        top: 100%;
+        font-size: 80px;
+        font-weight: 700;
+        position: absolute;
+        overflow: hidden;
+        transition: all 0.1s linear;
+      }
+    </style>
+<style>/* This stylesheet generated by Transfonter (https://transfonter.org) on February 25, 2018 4:00 PM */
+
+
+
+@font-face { src: url("assets/fd5970128586cba8e7ed994f134ec176.woff");
+    font-family: 'Roboto';
+    font-weight: normal;
+    font-style: italic;
+  ascent-override: 95.0195%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face { src: url("assets/08cb8f79715774f9a6285ee7db2919a3.woff");
+    font-family: 'Roboto';
+    font-weight: bold;
+    font-style: normal;
+  ascent-override: 95.0195%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face { src: url("assets/94dac78eee406a8c8f0406b69b85ac2b.woff");
+    font-family: 'Roboto';
+    font-weight: normal;
+    font-style: normal;
+  ascent-override: 95.0195%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+
+
+@font-face { src: url("assets/65c7b0c96d644be47ca4a652b2d47972.woff");
+    font-family: 'Roboto';
+    font-weight: bold;
+    font-style: italic;
+  ascent-override: 95.0195%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+</style><style>@font-face { src: url("assets/32453a6b3f278ab80d4f49871f9c6c47.woff2");
+    font-family: 'GoodVibesPro';
+    font-weight: normal;
+    font-style: normal;
+}
+
+</style></head><body>
+  <div id="app"><div class="framesGrid"><div id="mainFrame" class="frameWrapper" style="width: 1920px; height: 1147px;"><div class="frame" style="width: 1920px; height: 1147px; overflow: hidden; border-radius: 0px;" data-flyvi-page="1"> <div class="frameTransition" style="width: 1920px; height: 1147px;"><div class="permanentAnimWrapper permanentAnimation-526648167" style="transform-origin: 1.13687e-13px 0px;"><div class="backgroundWrapper" id="animation-526648167" pageanimationduration="0" style="width: 1920px; height: 1147px;"><div class="background" style="background-color: rgb(255, 255, 255);"></div></div></div><div class="permanentAnimWrapper permanentAnimation-526648191" style="transform-origin: 1126.98px 344.5px;"><div id="animation-526648191" pageanimationduration="0" style="position: absolute; width: 2811.96px; height: 5px; transform: translate(-279px, 342px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important; overflow: visible;"><div class="path-wrapper"><svg width="10px" height="10px" class="line-svg media"><g><path d="M 0 0 L 2811.9599999999996 -0.32999999999999996 " fill="none" stroke="#000000" stroke-width="3.84" stroke-dasharray="" stroke-linecap="butt"></path> <path d="" fill="none" stroke="#000000" stroke-width="3.84" stroke-linecap="butt" pointer-events="auto"></path> <path d="" fill="none" stroke="#000000" stroke-width="3.84" stroke-linecap="butt" pointer-events="auto"></path>  </g></svg></div></div></div><div class="permanentAnimWrapper permanentAnimation-526648330" style="transform-origin: 615.27px 480.5px;"><div class="font-editor-container" id="animation-526648330" pageanimationduration="0" style="position: absolute; width: 1230.54px; height: 183px; transform: translate(1.13687e-13px, 389px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526648330" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 76.1px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 0.9999999999999999; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-6c90d470-a72f-45e0-9151-72c86fead94e), 'Roboto';color: #000000FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;">В городе Усть-Илимск на</span><span style="font-family: 'Roboto', var(--font-6c90d470-a72f-45e0-9151-72c86fead94e), 'Roboto';color: #000000ff;">ходится более </span><span style="font-family: 'Roboto', var(--font-6c90d470-a72f-45e0-9151-72c86fead94e), 'Roboto';color: #000000ff;font-weight: 700;">77 тыс</span><span style="font-family: 'Roboto', var(--font-6c90d470-a72f-45e0-9151-72c86fead94e), 'Roboto';color: #000000ff;">. человек!</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526648741" style="transform-origin: 1210.08px 715.5px;"><div class="font-editor-container" id="animation-526648741" pageanimationduration="0" style="position: absolute; width: 1420.17px; height: 197px; transform: translate(500px, 617px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526648741" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 81.9px; line-height: 1.2; text-align: right; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 0.9999999999999999; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 400;">Это </span><span style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 700;">больше</span><span style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 400;"> чем население </span><span style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Монако</span><span style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 400;">, </span><span class="lastInserted-new-4d9a44d2-1c71-4779-8ade-7d2483467531" style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Маршалловых Островов</span><span style="font-family: 'Roboto', var(--font-4d9a44d2-1c71-4779-8ade-7d2483467531), 'Roboto';color: #000000ff;font-weight: 400;">, и др.</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526649326" style="transform-origin: 250px 980.265px;"><div class="mediaWrapperImage" id="animation-526649326" pageanimationduration="0" style="position: absolute; width: 500px; height: 332.99px; transform: translate(1.13687e-13px, 813.77px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip cropped"><div style="position: absolute; width: 745.12px; height: 332.99px; transform: translate(122.56px, 0px) scale(1, 1);"><img src="assets/ebfb0ec3c88945bc448b83b6c4001349.jpg" class="media" style="filter: url(&quot;#filter_id-526649326&quot;);"> <div><svg viewBox="0 0 499.99999999999994 332.99" width="499.99999999999994" height="332.99" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526649365" style="transform-origin: 721.19px 980.37px;"><div class="mediaWrapperImage" id="animation-526649365" pageanimationduration="0" style="position: absolute; width: 442.38px; height: 333.22px; transform: translate(500px, 813.76px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip"><div style="position: absolute; width: 442.37px; height: 333.31px; transform: translate(0.025px, 0.015px) scale(1, 1);"><img src="assets/be6e7b93db8ceab05390411f058008e8.jpg" class="media" style="filter: url(&quot;#filter_id-526649365&quot;);"> <div><svg viewBox="0 0 442.37999999999994 333.22" width="442.37999999999994" height="333.22" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526649482" style="transform-origin: 1208.83px 980.06px;"><div class="mediaWrapperImage" id="animation-526649482" pageanimationduration="0" style="position: absolute; width: 533.65px; height: 332.6px; transform: translate(942px, 813.76px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip"><div style="position: absolute; width: 533.66px; height: 332.61px; transform: translate(0.005px, 0.005px) scale(1, 1);"><img src="assets/ab87b52a7ea778530b7f8a8da655ea65.jpg" class="media" style="filter: url(&quot;#filter_id-526649482&quot;);"> <div><svg viewBox="0 0 533.65 332.6" width="533.65" height="332.6" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526649814" style="transform-origin: 1698px 980.12px;"><div class="mediaWrapperImage" id="animation-526649814" pageanimationduration="0" style="position: absolute; width: 444px; height: 332.76px; transform: translate(1476px, 813.74px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip cropped"><div style="position: absolute; width: 498.71px; height: 332.76px; transform: translate(27.355px, 0px) scale(1, 1);"><img src="assets/0d81e6081bd9beba31ecf2a809b0f6e8.jpg" class="media" style="filter: url(&quot;#filter_id-526649814&quot;);"> <div><svg viewBox="0 0 443.99999999999994 332.76" width="443.99999999999994" height="332.76" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526650450" style="transform-origin: 956.38px 168.96px;"><div class="mediaWrapperImage" id="animation-526650450" pageanimationduration="0" style="position: absolute; width: 1912.76px; height: 337.92px; transform: translate(1.13687e-13px, 0px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip cropped"><div style="position: absolute; width: 1912.76px; height: 956.39px; transform: translate(0px, 205.975px) scale(1, 1);"><img src="assets/7166fcd285be72772fe607da6475b7c4.jpg" class="media" style="filter: url(&quot;#filter_id-526650450&quot;);"> <div><svg viewBox="0 0 1912.7599999999998 337.92" width="1912.7599999999998" height="337.92" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526648211" style="transform-origin: 295.325px 168.995px;"><div class="font-editor-container" id="animation-526648211" pageanimationduration="0" style="position: absolute; width: 590.65px; height: 248px; transform: translate(1.13687e-13px, 44.99px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526648211" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(255, 255, 255); display: inline-block; font-size: 103.4px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: GoodVibesPro, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 0.9999999999999999; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span class="lastInserted-new-6b70a9f4-6dd5-4760-8bb3-3b1abb94c3c8" style="font-family: GoodVibesPro, var(--font-6b70a9f4-6dd5-4760-8bb3-3b1abb94c3c8);color: #FFFFFFFF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;">Наш город</span></p><p><span class="lastInserted-new-6b70a9f4-6dd5-4760-8bb3-3b1abb94c3c8" style="font-family: GoodVibesPro, var(--font-6b70a9f4-6dd5-4760-8bb3-3b1abb94c3c8);color: #FFFFFFFF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;">Усть-Илимск</span></p></div></div></div></div> <div class="overlayWrapper" style="width: 1920px; height: 1147px;"></div></div> <div id="watermark" class="flyvi-watermark-canvas"><div class="flyvi-watermark-logo"><img src="assets/126bca795799b8d07590bc5c435af549.svg" alt="watermark"></div></div></div></div>  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div id="app"><div class="framesGrid"><div id="mainFrame" class="frameWrapper" style="width: 1920px; height: 1841px;"><div class="frame" style="width: 1920px; height: 1841px; overflow: hidden; border-radius: 0px;" data-flyvi-page="2"> <div class="frameTransition" style="width: 1920px; height: 1841px;"><div class="permanentAnimWrapper permanentAnimation-526648277" style="transform-origin: 960px 540px;"><div class="backgroundWrapper" id="animation-526648277" pageanimationduration="0" style="width: 1920px; height: 1841px;"><div class="background" style="background-color: rgb(255, 255, 255);"></div></div></div><div class="permanentAnimWrapper permanentAnimation-526650717" style="transform-origin: 959.99px 135px;"><div class="mediaWrapperImage" id="animation-526650717" pageanimationduration="0" style="position: absolute; width: 1920.02px; height: 270px; transform: translate(-0.02px, 0px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip cropped"><div style="position: absolute; width: 2215.85px; height: 3943.17px; transform: translate(-72.055px, 179.455px) scale(1, 1);"><img src="assets/11c479daceedef9dea22bb74e1b7a3a9.jpg" class="media" style="filter: url(&quot;#filter_id-526650717&quot;);"> <div><svg viewBox="0 0 1920.02 270" width="1920.02" height="270" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526650620" style="transform-origin: 371.465px 135px;"><div class="font-editor-container" id="animation-526650620" pageanimationduration="0" style="position: absolute; width: 742.93px; height: 178px; transform: translate(0px, 46px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526650620" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(255, 22, 22); display: inline-block; font-size: 74px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: GoodVibesPro, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: GoodVibesPro, var(--font-f744fd7f-b883-4662-b25e-836f0b707d64);color: #FF1616FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;">Культура и Традиции Усть-Илимска</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526650812" style="transform-origin: 960px 366.5px;"><div class="font-editor-container" id="animation-526650812" pageanimationduration="0" style="position: absolute; width: 1920px; height: 193px; transform: translate(0px, 270px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526650812" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 53.5px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #FF1616FF;font-weight: 400;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;font-style: italic;">Культура</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-weight: 700;">Усть-Илимска</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> строится вокруг наследия </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;">всесоюзных строек</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> на </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;">Ангаре</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;">, </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;">сибирских традиций</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> и </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;">активной городской афиши</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> — от </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;">театра</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> и </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;">дворцов культуры</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> до </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-weight: 700;font-style: italic;">музеев</span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;"> и </span><span style="font-family: 'Roboto', var(--font-977c933d-b16a-4957-af68-7e6eb4826c2f), 'Roboto';color: #000000ff;font-style: italic;font-weight: 700;">библиотек</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526650983" style="transform-origin: 594.195px 538.9px;"><div class="font-editor-container" id="animation-526650983" pageanimationduration="0" style="position: absolute; width: 1188.39px; height: 76px; transform: translate(0px, 500.9px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526650983" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 63.6px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-10d6427e-91b1-40df-8549-1c08d4a28f7f), 'Roboto';color: #000000ff;">У нас есть 2 ДК (Домов Культуры), это:</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526651071" style="transform-origin: 457.83px 665.47px;"><div class="font-editor-container" id="animation-526651071" pageanimationduration="0" style="position: absolute; width: 915.66px; height: 75px; transform: translate(0px, 627.97px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><a href="https://www.google.com/goto?url=CAESTwHEIkXX_8UzA-umrPPhwd9za-XGvtiVuJwe4DxWz62PZI_5dtxxiQgMXMCaSGRFCALtZTIadNHAicVR18P1Kf55Az6M4l_7kelShkyhwIo" id="font-editor-preview-526651071" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 62.9px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p style="margin-left: 1.7em;font-family: Roboto, var(--font-a4d5b0ee-580b-4e4d-8bd9-bc401adad676);color: #1882E6FF;display: list-item;list-style-type: disc;" class=""><span class="lastInserted-new-a4d5b0ee-580b-4e4d-8bd9-bc401adad676" style="font-family: Roboto, var(--font-a4d5b0ee-580b-4e4d-8bd9-bc401adad676);color: #1882E6FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;"><a href="https://www.google.com/goto?url=CAESTwHEIkXX_8UzA-umrPPhwd9za-XGvtiVuJwe4DxWz62PZI_5dtxxiQgMXMCaSGRFCALtZTIadNHAicVR18P1Kf55Az6M4l_7kelShkyhwIo" target="_blank">Дом Культуры &lt;&lt;</a></span><span class="lastInserted-new-a4d5b0ee-580b-4e4d-8bd9-bc401adad676" style="font-family: Roboto, var(--font-a4d5b0ee-580b-4e4d-8bd9-bc401adad676);color: #1882E6FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;font-style: italic;"><a href="https://www.google.com/goto?url=CAESTwHEIkXX_8UzA-umrPPhwd9za-XGvtiVuJwe4DxWz62PZI_5dtxxiQgMXMCaSGRFCALtZTIadNHAicVR18P1Kf55Az6M4l_7kelShkyhwIo" target="_blank">Дружба</a></span><span class="lastInserted-new-a4d5b0ee-580b-4e4d-8bd9-bc401adad676" style="font-family: Roboto, var(--font-a4d5b0ee-580b-4e4d-8bd9-bc401adad676);color: #1882E6FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;"><a href="https://www.google.com/goto?url=CAESTwHEIkXX_8UzA-umrPPhwd9za-XGvtiVuJwe4DxWz62PZI_5dtxxiQgMXMCaSGRFCALtZTIadNHAicVR18P1Kf55Az6M4l_7kelShkyhwIo" target="_blank">&gt;&gt;</a></span></p></a></div></div><div class="permanentAnimWrapper permanentAnimation-526651178" style="transform-origin: 621.465px 808.5px;"><div class="font-editor-container" id="animation-526651178" pageanimationduration="0" style="position: absolute; width: 1242.93px; height: 75px; transform: translate(0px, 771px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><a href="https://www.google.com/goto?url=CAESZQHEIkXXAdTYPeA52KXj0E-SwRWHfEDnP0R2phXfWt6VdYgNefrrXuBH7TMjhN9jY-_QElfcBzarp8Hm2NyloQVMbiSeonGzXrnif7jwShLo6mGV4Mdzk37eJD_TRSYHrvtOmTmX" id="font-editor-preview-526651178" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 62.9px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p></p><p style="margin-left: 1.7em;font-family: Roboto, var(--font-c0b90f18-be1a-4e9d-99c8-3d0e31784b74);color: #1882E6FF;display: list-item;list-style-type: disc;" class=""><span class="lastInserted-new-6d46dc7e-a768-4d71-9616-a78b085949dd" style="font-family: Roboto, var(--font-c0b90f18-be1a-4e9d-99c8-3d0e31784b74);color: #1882E6FF;"><a href="https://www.google.com/goto?url=CAESZQHEIkXXAdTYPeA52KXj0E-SwRWHfEDnP0R2phXfWt6VdYgNefrrXuBH7TMjhN9jY-_QElfcBzarp8Hm2NyloQVMbiSeonGzXrnif7jwShLo6mGV4Mdzk37eJD_TRSYHrvtOmTmX" target="_blank">Дом культуры имени </a></span><span class="lastInserted-new-6d46dc7e-a768-4d71-9616-a78b085949dd" style="font-family: Roboto, var(--font-c0b90f18-be1a-4e9d-99c8-3d0e31784b74);color: #1882E6FF;font-style: italic;"><a href="https://www.google.com/goto?url=CAESZQHEIkXXAdTYPeA52KXj0E-SwRWHfEDnP0R2phXfWt6VdYgNefrrXuBH7TMjhN9jY-_QElfcBzarp8Hm2NyloQVMbiSeonGzXrnif7jwShLo6mGV4Mdzk37eJD_TRSYHrvtOmTmX" target="_blank">И. И. Наимушина</a></span></p><p></p></a></div></div><div class="permanentAnimWrapper permanentAnimation-526651516" style="transform-origin: 209.645px 923px;"><div class="font-editor-container" id="animation-526651516" pageanimationduration="0" style="position: absolute; width: 419.29px; height: 98px; transform: translate(0px, 874px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526651516" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(255, 22, 22); display: inline-block; font-size: 81.9px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span class="lastInserted-new-aea80540-a20c-47dd-9915-5a4c6977db69" style="font-family: 'Roboto', var(--font-aea80540-a20c-47dd-9915-5a4c6977db69), 'Roboto';color: #FF1616FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;font-style: italic;">Традиции:</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526651629" style="transform-origin: 960px 1093.5px;"><div class="font-editor-container" id="animation-526651629" pageanimationduration="0" style="position: absolute; width: 1920px; height: 197px; transform: translate(0px, 995px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526651629" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 81.9px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-ed1bb5f6-94c7-4d1f-b185-a41ef069f025), 'Roboto';color: #000000ff;font-weight: 700;">Народные)</span><span style="font-family: 'Roboto', var(--font-ed1bb5f6-94c7-4d1f-b185-a41ef069f025), 'Roboto';color: #000000ff;"> </span><span style="font-family: 'Roboto', var(--font-ed1bb5f6-94c7-4d1f-b185-a41ef069f025), 'Roboto';color: #000000ff;font-style: italic;">Илимская роспись</span><span style="font-family: 'Roboto', var(--font-ed1bb5f6-94c7-4d1f-b185-a41ef069f025), 'Roboto';color: #000000ff;"> и </span><span class="lastInserted-new-ed1bb5f6-94c7-4d1f-b185-a41ef069f025" style="font-family: 'Roboto', var(--font-ed1bb5f6-94c7-4d1f-b185-a41ef069f025), 'Roboto';color: #000000ff;font-style: italic;">Ярмарки мастеров</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526651782" style="transform-origin: 960px 1352.5px;"><div class="font-editor-container" id="animation-526651782" pageanimationduration="0" style="position: absolute; width: 1920px; height: 295px; transform: translate(0px, 1205px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526651782" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 81.9px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 700;">Городские праздники и гулянья)</span><span style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;"> </span><span style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Съезжий праздник «Ангарская глубинка»</span><span style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;">, </span><span style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Яблочный спас у скульптуры «Семья»</span><span style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;"> и </span><span class="lastInserted-new-4317cabd-95e5-4e50-84b6-97944bda94fa" style="font-family: 'Roboto', var(--font-21cf101e-e2f8-452e-98ea-027e6d66f1a7), 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Праздник Урожая</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526651995" style="transform-origin: 960px 1689.5px;"><div class="font-editor-container" id="animation-526651995" pageanimationduration="0" style="position: absolute; width: 1920px; height: 295px; transform: translate(0px, 1542px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526651995" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 81.9px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-78e58956-8726-449b-a84d-aa5be570468d), 'Roboto', 'Roboto', 'Roboto';color: #000000ff;font-weight: 700;">Память первостроителей и символы города)</span><span style="font-family: 'Roboto', var(--font-78e58956-8726-449b-a84d-aa5be570468d), 'Roboto', 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;"> </span><span style="font-family: 'Roboto', var(--font-78e58956-8726-449b-a84d-aa5be570468d), 'Roboto', 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Встречи бойцов стройотрядов </span><span style="font-family: 'Roboto', var(--font-78e58956-8726-449b-a84d-aa5be570468d), 'Roboto', 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;">и </span><span class="lastInserted-new-55d55997-a1fa-468b-89e2-a270e025df13" style="font-family: 'Roboto', var(--font-78e58956-8726-449b-a84d-aa5be570468d), 'Roboto', 'Roboto', 'Roboto';color: #000000ff;font-weight: 400;font-style: italic;">Музыкальный символ города</span></p></div></div></div></div> <div class="overlayWrapper" style="width: 1920px; height: 1841px;"></div></div> <div id="watermark" class="flyvi-watermark-canvas"><div class="flyvi-watermark-logo"><img src="assets/126bca795799b8d07590bc5c435af549.svg" alt="watermark"></div></div></div></div>  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div id="app"><div class="framesGrid"><div id="mainFrame" class="frameWrapper" style="width: 1920px; height: 987px;"><div class="frame" style="width: 1920px; height: 987px; overflow: hidden; border-radius: 0px;" data-flyvi-page="3"> <div class="frameTransition" style="width: 1920px; height: 987px;"><div class="permanentAnimWrapper permanentAnimation-526649050" style="transform-origin: 960px 540px;"><div class="backgroundWrapper" id="animation-526649050" pageanimationduration="0" style="width: 1920px; height: 987px;"><div class="background" style="background-color: rgb(255, 255, 255);"></div></div></div><div class="permanentAnimWrapper permanentAnimation-526652228" style="transform-origin: 959.995px 208.255px;"><div class="mediaWrapperImage" id="animation-526652228" pageanimationduration="0" style="position: absolute; width: 1920.01px; height: 416.53px; transform: translate(-0.01px, -0.01px) rotate(0deg); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div class="mediaWrapperImageClip cropped"><div style="position: absolute; width: 1920.01px; height: 1231.86px; transform: translate(0px, 93.005px) scale(1, 1);"><img src="assets/0dc374bdee5b0e907b6097145013d4a1.jpg" class="media" style="filter: url(&quot;#filter_id-526652228&quot;);"> <div><svg viewBox="0 0 1920.01 416.53" width="1920.01" height="416.53" style="position: absolute; pointer-events: none; overflow: visible;"></svg> </div></div></div> </div></div><div class="permanentAnimWrapper permanentAnimation-526652235" style="transform-origin: 448.735px 193.5px;"><div class="font-editor-container" id="animation-526652235" pageanimationduration="0" style="position: absolute; width: 897.47px; height: 277px; transform: translate(0px, 55px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526652235" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(255, 255, 255); display: inline-block; font-size: 115.5px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: GoodVibesPro, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: GoodVibesPro, var(--font-f49f18ff-b1a7-49c4-acb3-eb388d9e7ed2);color: #FFFFFFFF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;">Природа и животные Усть-Илимска</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526652285" style="transform-origin: 960px 505.5px;"><div class="font-editor-container" id="animation-526652285" pageanimationduration="0" style="position: absolute; width: 1920px; height: 179px; transform: translate(0px, 416px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526652285" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 49.8px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #FF1616FF;font-weight: 700;font-style: italic;background: #FFFFFFFF;-webkit-background-clip: unset;-webkit-text-fill-color: unset;background-image: none;">Природа Усть-Илимска</span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;font-weight: 700;font-style: italic;background: #FFFFFFFF;-webkit-background-clip: unset;-webkit-text-fill-color: unset;"> </span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;">и его окрестностей — это </span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;font-style: italic;">северная сибирская тайга</span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;">, широкие </span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;font-style: italic;">берега Ангары</span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;"> и </span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;font-style: italic;">водохранилища</span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;">, а также</span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;font-style: italic;"> тектонические разломы</span><span style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;"> и </span><span class="lastInserted-new-9648c78c-b769-4e88-8002-56afb51ed156" style="font-family: 'Roboto', var(--font-9648c78c-b769-4e88-8002-56afb51ed156), 'Roboto';color: #000000ff;font-style: italic;">скальные массивы</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526652994" style="transform-origin: 502.145px 644px;"><div class="font-editor-container" id="animation-526652994" pageanimationduration="0" style="position: absolute; width: 1004.29px; height: 98px; transform: translate(0px, 595px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526652994" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 81.9px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span class="lastInserted-new-550d0513-2957-4b2a-bceb-1f9ce94f4a92" style="font-family: 'Roboto', var(--font-550d0513-2957-4b2a-bceb-1f9ce94f4a92), 'Roboto';color: #FF1616FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;font-style: italic;font-weight: 700;">Животные Усть-илимска</span><span class="lastInserted-new-550d0513-2957-4b2a-bceb-1f9ce94f4a92" style="font-family: 'Roboto', var(--font-550d0513-2957-4b2a-bceb-1f9ce94f4a92), 'Roboto';color: #000000ff;font-style: italic;font-weight: 700;">:</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526653073" style="transform-origin: 960px 841px;"><div class="font-editor-container" id="animation-526653073" pageanimationduration="0" style="position: absolute; width: 1920px; height: 296px; transform: translate(0px, 693px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526653073" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 61.7px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span class="lastInserted-new-20baff7e-70a7-4754-b2af-7710b35a0b50" style="font-family: Roboto, var(--font-20baff7e-70a7-4754-b2af-7710b35a0b50);color: #000000FF;font-style: italic;">Бурые медведи, лоси, косули, волки, рыси, лисицы, булки, бурундуки, заяц-беляк, соболя, колонок, горностаи, ондатры, выдры, таёжные птицы, водоплавающие и околоводные птицы, хищные птицы</span><span style="font-family: Roboto, var(--font-20baff7e-70a7-4754-b2af-7710b35a0b50);color: #000000FF;"> и др.</span></p></div></div></div></div> <div class="overlayWrapper" style="width: 1920px; height: 987px;"></div></div> <div id="watermark" class="flyvi-watermark-canvas"><div class="flyvi-watermark-logo"><img src="assets/126bca795799b8d07590bc5c435af549.svg" alt="watermark"></div></div></div></div>  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div id="app"><div class="framesGrid"><div id="mainFrame" class="frameWrapper" style="width: 1920px; height: 546px;"><div class="frame" style="width: 1920px; height: 546px; overflow: hidden; border-radius: 0px;" data-flyvi-page="4"> <div class="frameTransition" style="width: 1920px; height: 546px;"><div class="permanentAnimWrapper permanentAnimation-526653350" style="transform-origin: 960px 540px;"><div class="backgroundWrapper" id="animation-526653350" pageanimationduration="0" style="width: 1920px; height: 546px;"><div class="background" style="background-color: rgb(255, 255, 255);"></div></div></div><div class="permanentAnimWrapper permanentAnimation-526653411" style="transform-origin: 959.87px 135px;"><div class="font-editor-container" id="animation-526653411" pageanimationduration="0" style="position: absolute; width: 1047.74px; height: 270px; transform: translate(436px, 0px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526653411" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(255, 22, 22); display: inline-block; font-size: 112.6px; line-height: 1.2; text-align: center; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: GoodVibesPro, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span style="font-family: GoodVibesPro, var(--font-60e8088c-dd21-4b14-bf56-f21fece88990);color: #FF1616FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;font-weight: 700;">Богатства (минералы) Усть-Илимска</span></p></div></div></div><div class="permanentAnimWrapper permanentAnimation-526653579" style="transform-origin: 960px 409px;"><div class="font-editor-container" id="animation-526653579" pageanimationduration="0" style="position: absolute; width: 1920px; height: 252px; transform: translate(0px, 283px) rotate(0deg) scale(1, 1); opacity: 1; display: flex; align-items: center; justify-content: center; z-index: auto !important;"><div id="font-editor-preview-526653579" class="flyvi-text media" style="position: absolute; top: 0px; left: 0px; color: rgb(0, 0, 0); display: inline-block; font-size: 69.9px; line-height: 1.2; text-align: left; letter-spacing: 0px; opacity: 1; overflow-wrap: break-word; white-space: normal; width: 100%; font-family: Roboto, &quot;Times New Roman&quot;, serif; padding: 0px; --export-scale: 1; --list-marker-shift: 0px; background: rgba(255, 255, 255, 0); border-radius: 0px; box-sizing: content-box; height: auto;"><p><span class="lastInserted-new-d581bc1b-d057-43ce-bc96-625e8e3dacd2" style="font-family: 'Roboto', var(--font-d581bc1b-d057-43ce-bc96-625e8e3dacd2), 'Roboto';color: #FF1616FF;background-image: none;-webkit-background-clip: unset;-webkit-text-fill-color: unset;font-style: italic;font-weight: 700;">Усть-Илим </span><span style="font-family: 'Roboto', var(--font-d581bc1b-d057-43ce-bc96-625e8e3dacd2), 'Roboto';color: #000000ff;">богат </span><span style="font-family: 'Roboto', var(--font-d581bc1b-d057-43ce-bc96-625e8e3dacd2), 'Roboto';color: #000000ff;font-style: italic;">Железной рудой, Каменным углём, Природным цеолитом, Строительным сырьём, Минеральными водами, Коллекционными камнями</span><span style="font-family: 'Roboto', var(--font-d581bc1b-d057-43ce-bc96-625e8e3dacd2), 'Roboto';color: #000000ff;"> и др.</span></p></div></div></div></div> <div class="overlayWrapper" style="width: 1920px; height: 546px;"></div></div> <div id="watermark" class="flyvi-watermark-canvas"><div class="flyvi-watermark-logo"><img src="assets/126bca795799b8d07590bc5c435af549.svg" alt="watermark"></div></div></div></div>  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body></html>
